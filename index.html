@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>VisionSeek · 视频证据检索</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5f1;
+      color: #1d3737;
+      font:
+        15px/1.65 "Segoe UI",
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    main,
+    nav {
+      width: min(1160px, 93%);
+      margin: auto;
+    }
+    nav,
+    .line,
+    .chips,
+    .row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    nav,
+    .line {
+      justify-content: space-between;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #d9e2dc;
+    }
+    nav {
+      height: 68px;
+    }
+    nav b {
+      letter-spacing: -0.5px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    nav svg {
+      width: 34px;
+    }
+    #mode {
+      font-size: 13px;
+      color: #006951;
+    }
+    small,
+    .quiet {
+      color: #59706c;
+      font-size: 13px;
+    }
+    main {
+      padding: 22px 0 35px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #cedbd5;
+      border-radius: 9px;
+      background: white;
+      padding: 9px 13px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: #e2f4ec;
+      border-color: #36917e;
+    }
+    button:focus-visible {
+      outline: 3px solid #298372;
+    }
+    form {
+      display: flex;
+      gap: 9px;
+      margin: 15px 0 10px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px;
+    }
+    form button {
+      background: #106958;
+      color: white;
+      font-weight: 600;
+      padding: 10px 24px;
+      border: none;
+    }
+    form button:hover {
+      background: #104c42;
+    }
+    .chips {
+      gap: 7px;
+    }
+    .chips button {
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 17px;
+      margin-top: 19px;
+    }
+    article,
+    section {
+      padding: 18px 20px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #dce3dd;
+      min-width: 0;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #112928;
+      border-radius: 11px;
+      margin: 12px 0;
+    }
+    #title {
+      max-width: 80%;
+      overflow-wrap: anywhere;
+    }
+    .timeline {
+      display: flex;
+      gap: 3px;
+      margin: 12px 0;
+      overflow: auto;
+    }
+    .timeline button {
+      padding: 0;
+      flex: 1;
+      min-width: 5px;
+      border-radius: 3px;
+      height: 15px;
+      background: #d7e7e2;
+      border: 0;
+    }
+    .timeline button[aria-pressed="true"] {
+      background: #e98d39;
+    }
+    .timeline button:hover {
+      background: #148873;
+    }
+    #when,
+    .time,
+    .score {
+      font:
+        600 14px Consolas,
+        monospace;
+      color: #086856;
+    }
+    #quote {
+      border-left: 3px solid #16816a;
+      padding: 5px 12px;
+      margin: 14px 0;
+      font-size: 17px;
+      font-weight: 600;
+      min-height: 57px;
+    }
+    #trace {
+      font-size: 12px;
+      color: #45635b;
+      margin-bottom: 9px;
+    }
+    #hits button {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 13px;
+    }
+    #hits p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    #hits small {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+    .score {
+      font-weight: 400;
+      font-size: 12px;
+    }
+    #caption {
+      min-height: 28px;
+      overflow-wrap: anywhere;
+    }
+    #channel {
+      background: #eaf4ef;
+      color: #146452;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    section {
+      margin-top: 17px;
+    }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 12px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 7px 2px;
+      border-bottom: 1px solid #e1e9e4;
+    }
+    th {
+      font-size: 12px;
+      color: #50675e;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tr:last-child {
+      font-weight: bold;
+      color: #076a55;
+    }
+    #misses button {
+      width: 100%;
+      margin-top: 7px;
+      text-align: left;
+      font-size: 14px;
+    }
+    #misses small {
+      display: block;
+    }
+    .row {
+      margin: 8px 0;
+    }
+    #msg {
+      font-size: 13px;
+      color: #913c24;
+    }
+    a {
+      color: #0b6b59;
+    }
+    footer {
+      font-size: 13px;
+      color: #536862;
+      margin-top: 13px;
+    }
+    .muted {
+      padding: 15px;
+      background: #f4f6f2;
+      border-radius: 8px;
+    }
+    @media (max-width: 860px) {
+      .grid,
+      .compare {
+        grid-template-columns: 1fr;
+      }
+      .compare {
+        gap: 16px;
+      }
+      article,
+      section {
+        padding: 15px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      nav b {
+        font-size: 19px;
+      }
+      .chips button {
+        font-size: 12px;
+      }
+      form button {
+        padding: 8px 15px;
+      }
+      .line {
+        gap: 4px;
+      }
+      nav {
+        height: 60px;
+      }
+      #title {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <b
+        ><svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#126957" />
+          <path
+            d="M10 12L18 29L26 12"
+            stroke="white"
+            fill="none"
+            stroke-width="4"
+          />
+          <circle cx="30" cy="25" r="3" fill="#ffd58f" /></svg
+        >VisionSeek</b
+      ><span id="mode">离线检索回放</span>
+    </nav>
+  </header>
+  <main>
+    <div class="line">
+      <h1>在视频里找到答案</h1>
+      <small id="meta"></small>
+    </div>
+    <form id="query">
+      <input
+        required
+        maxlength="200"
+        aria-label="输入视频检索问题"
+        list="options"
+        id="q"
+        placeholder="提问或输入画面中的关键词"
+      /><datalist id="options"></datalist><button>定位片段</button>
+    </form>
+    <div id="chips" class="chips"></div>
+    <p id="msg" role="status"></p>
+    <div class="grid">
+      <article>
+        <div class="line">
+          <h2 id="title">系统设计笔记 · 合成课程</h2>
+          <span id="when">00:00</span>
+        </div>
+        <video
+          id="clip"
+          muted
+          controls
+          playsinline
+          preload="metadata"
+          aria-label="静音课程片段"
+        ></video>
+        <div class="timeline" id="timeline"></div>
+        <div class="line"><small>当前字幕</small><small id="ord"></small></div>
+        <p id="caption"></p>
+      </article>
+      <article>
+        <div class="line">
+          <h2>检索证据</h2>
+          <span id="channel"></span>
+        </div>
+        <div id="quote" aria-live="polite"></div>
+        <div id="trace"></div>
+        <div id="hits"></div>
+      </article>
+    </div>
+    <section id="bench">
+      <div class="line">
+        <h2>检索对照实验</h2>
+        <small>24 道定位题 · 另有 4 道无关问题</small>
+      </div>
+      <div class="compare">
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>检索方式</th>
+                <th>首条命中</th>
+                <th>前三命中</th>
+                <th>MRR@3</th>
+              </tr>
+            </thead>
+            <tbody id="metrics"></tbody>
+          </table>
+          <small
+            >命中标准为落入标注的 6 秒时间段。结果仅适用于这段合成课程。</small
+          >
+        </div>
+        <div>
+          <b>复盘两道首条未命中的题</b>
+          <div id="misses"></div>
+          <small
+            >点击查看实际重排记录。方舟只选择证据，程序检查连续原文和编号。</small
+          >
+        </div>
+      </div>
+    </section>
+    <footer id="footer">
+      回放优先使用预计算结果。其他输入在浏览器做字面检索。运行本地服务后可用 BGE
+      处理新问题。　<a
+        rel="noreferrer"
+        href="https://github.com/wwt1733/visionseek"
+        >源码与复现说明</a
+      >
+    </footer>
+  </main>
+  <script src="sample/recording.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      { result, rerank } = window.recording,
+      online = location.protocol.startsWith("http");
+    let segments = window.recording.segments,
+      custom = false,
+      seq = 0,
+      current = -1;
+    const clip = $("clip"),
+      stamp = (t) =>
+        [Math.floor(t / 60), Math.floor(t % 60)]
+          .map((n) => String(n).padStart(2, "0"))
+          .join(":");
+    function dest(row) {
+      clip.pause();
+      clip.currentTime = row.second;
+      sync(row.second);
+    }
+    function sync(t) {
+      $("when").textContent = stamp(t);
+      const i = Math.max(
+        0,
+        segments.findLastIndex((r) => r.second <= t + 0.001),
+      );
+      if (i === current) return;
+      current = i;
+      $("caption").textContent = segments[i].caption || "这个采样点没有字幕。";
+      $("ord").textContent = i + 1 + " / " + segments.length;
+      for (const id of ["timeline", "hits"])
+        for (const el of $(id).children)
+          el.setAttribute(
+            "aria-pressed",
+            Number(el.dataset.at) === segments[i].second,
+          );
+    }
+    function timeline() {
+      $("timeline").replaceChildren();
+      for (const s of segments) {
+        const b = document.createElement("button");
+        b.dataset.at = s.second;
+        b.title = stamp(s.second) + " " + (s.caption || s.ocr);
+        b.setAttribute("aria-label", b.title);
+        b.onclick = () => dest(s);
+        $("timeline").append(b);
+      }
+      clip.ontimeupdate = () => sync(clip.currentTime);
+    }
+    function show(r, detail) {
+      $("hits").replaceChildren();
+      $("q").value = r.question;
+      $("channel").textContent = detail
+        ? detail.source === "ark"
+          ? "方舟重排回放"
+          : "网络失败 · 本地回退"
+        : r.source === "literal"
+          ? "本页字面检索"
+          : online
+            ? "本地实时检索"
+            : "实测结果回放";
+      $("quote").textContent =
+        detail?.quote || r.answer?.quote || "没有足够证据，请换一个问题。";
+      $("trace").textContent =
+        r.trace.join(" → ") +
+        (detail
+          ? " · 实际选择 " +
+            stamp(detail.chosen) +
+            " / 标注 " +
+            stamp(detail.expected)
+          : "");
+      current = -1;
+      for (const h of r.hits) {
+        const b = document.createElement("button");
+        b.dataset.at = h.second;
+        b.innerHTML =
+          '<div class="line"><span class="time"></span><span class="score"></span></div><p></p><small></small>';
+        b.querySelector(".time").textContent = "▷ " + stamp(h.second);
+        b.querySelector(".score").textContent =
+          "语义 " + h.semantic.toFixed(3) + "　词项 " + h.keyword.toFixed(3);
+        b.querySelector("p").textContent = h.caption || "无同步字幕";
+        b.querySelector("small").textContent = "画面　" + h.ocr;
+        b.onclick = () => dest(h);
+        $("hits").append(b);
+      }
+      if (r.hits.length) dest(detail ? { second: detail.chosen } : r.hits[0]);
+      else sync(clip.currentTime);
+    }
+    function literal(q) {
+      const s = q.toLowerCase().replace(/\s/g, ""),
+        terms = new Set(
+          s.length < 2
+            ? [s]
+            : Array.from(s.slice(1), (_, i) => s.slice(i, i + 2)),
+        );
+      const hits = segments
+        .map((h) => ({
+          ...h,
+          semantic: 0,
+          keyword:
+            [...terms].filter((t) =>
+              (h.caption + h.ocr).toLowerCase().replace(/\s/g, "").includes(t),
+            ).length / terms.size,
+        }))
+        .filter((h) => h.keyword >= 0.2)
+        .sort((a, b) => b.keyword - a.keyword)
+        .slice(0, 3);
+      return {
+        question: q,
+        hits,
+        answer: hits.length ? { quote: hits[0].caption || hits[0].ocr } : null,
+        trace: ["本页字幕与 OCR 字面匹配"],
+        source: "literal",
+      };
+    }
+    async function ask(q) {
+      q = q.trim();
+      if (!q) return;
+      const ticket = ++seq;
+      $("msg").textContent = "";
+      try {
+        if (online) {
+          const res = await fetch("/search?q=" + encodeURIComponent(q));
+          if (!res.ok) throw Error("请检查问题内容。");
+          let answer = await res.json();
+          if (ticket === seq) show(answer);
+        } else
+          show(result.examples.find((e) => e.question === q) || literal(q));
+      } catch (err) {
+        $("msg").textContent = err.message;
+      }
+    }
+    $("query").onsubmit = (e) => {
+      e.preventDefault();
+      ask($("q").value);
+    };
+    async function start() {
+      if (online) {
+        const info = await (await fetch("/info")).json();
+        custom = info.custom;
+        segments = info.segments;
+        $("mode").textContent = "● 本机 CPU · 离线模型";
+        $("footer").firstChild.textContent =
+          "新问题由本机 BGE 和词项匹配处理，网页不调用云端。　";
+        if (custom) {
+          $("title").textContent = info.name;
+          $("bench").hidden = true;
+        }
+      }
+      $("meta").textContent =
+        segments.length + " 个索引片段　/　字幕与画面文字";
+      timeline();
+      clip.src = online ? "/video" : "sample/course.mp4";
+      if (custom) {
+        sync(0);
+        $("quote").textContent = "输入问题，或直接选择时间轴上的片段。";
+        return;
+      }
+      for (const ex of result.examples) {
+        let o = document.createElement("option");
+        o.value = ex.question;
+        $("options").append(o);
+      }
+      for (const i of [13, 11, 8, 24]) {
+        let b = document.createElement("button");
+        b.textContent = result.examples[i].question;
+        b.onclick = () => ask(b.textContent);
+        $("chips").append(b);
+      }
+      for (const [k, label] of Object.entries({
+        caption: "仅字幕词项",
+        literal: "字幕与 OCR 词项",
+        dense: "双通道语义",
+        hybrid: "混合检索",
+      })) {
+        const m = result.metrics[k];
+        $("metrics").insertAdjacentHTML(
+          "beforeend",
+          "<tr><td>" +
+            label +
+            "</td><td>" +
+            m.top1 +
+            "</td><td>" +
+            m.top3 +
+            "</td><td>" +
+            m.mrr3.toFixed(3) +
+            "</td></tr>",
+        );
+      }
+      for (const e of rerank) {
+        let b = document.createElement("button");
+        b.textContent = e.query;
+        const note = document.createElement("small");
+        note.textContent =
+          (e.source === "ark" ? "方舟选择" : "请求失败，保留本地首条") +
+          "　" +
+          stamp(e.first) +
+          " → " +
+          stamp(e.chosen) +
+          "　·　标注 " +
+          stamp(e.expected);
+        b.append(note);
+        b.onclick = () => {
+          ++seq;
+          show(
+            result.examples.find((r) => r.question === e.query),
+            e,
+          );
+          $("query").scrollIntoView({ block: "start" });
+        };
+        $("misses").append(b);
+      }
+      await ask(result.examples[13].question);
+    }
+    start().catch((e) => ($("msg").textContent = e.message));
+  </script>
+</html>

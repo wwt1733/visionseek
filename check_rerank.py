@@ -2,9 +2,10 @@
 
 import argparse
 import json
+
 from get_model import HERE
 from ingest import write_json
-from search import open_index, accepted
+from search import accepted, open_index
 
 
 def run():
