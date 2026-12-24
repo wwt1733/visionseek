@@ -40,9 +40,11 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def frames(video, step):
+def frames(video, step, boundaries=()):
     if step <= 0:
         raise ValueError("Positive interval required")
+    changes = iter(sorted(set(boundaries)))
+    boundary = next(changes, float("inf"))
     with av.open(str(video)) as source:
         target = 0
         offset = None
@@ -52,9 +54,12 @@ def frames(video, step):
             if offset is None:
                 offset = frame.time
             t = round(float(frame.time) - offset, 3)
-            if t < target:
+            if t < target and t < boundary:
                 continue
-            target = t + step
+            while boundary <= t:
+                boundary = next(changes, float("inf"))
+            if t >= target:
+                target = t + step
             image = frame.to_image().convert("RGB")
             image.thumbnail((1280, 800))
             yield t, image
@@ -70,9 +75,16 @@ def build(video, subs, output, step=2, recognizer=None):
     rows = []
     last = None
     count = cached = 0
-    for sec, image in frames(video, step):
+    boundaries = (time for start, end, _ in caps for time in (start, end))
+    cursor = 0
+    active = []
+    for sec, image in frames(video, step, boundaries):
         count += 1
-        caption = " ".join(txt for start, end, txt in caps if start <= sec < end)
+        while cursor < len(caps) and caps[cursor][0] <= sec:
+            active.append(caps[cursor])
+            cursor += 1
+        active = [cue for cue in active if sec < cue[1]]
+        caption = " ".join(txt for _, _, txt in active)
         thumbnail = np.array(image.convert("L").resize((64, 36)), dtype=float)
         if (
             last is not None

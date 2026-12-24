@@ -44,3 +44,29 @@ def test_same_slide_new_caption(tmp_path, monkeypatch):
     )
     rows, _ = ingest.build("", s, tmp_path, recognizer=lambda x: ([], None))
     assert [r["caption"] for r in rows] == ["甲", "乙"]
+
+
+def test_short_overlapping_cues_between_two_regular_samples(tmp_path):
+    from get_model import HERE
+
+    sub = tmp_path / "overlap.srt"
+    sub.write_text(
+        "1\n00:00:00,250 --> 00:00:01,500\n短句\n\n"
+        "2\n00:00:00,750 --> 00:00:01,250\n注释",
+        "utf8",
+    )
+    rows, _ = ingest.build(
+        HERE / "sample/course.mp4",
+        sub,
+        tmp_path,
+        step=10,
+        recognizer=lambda x: ([], None),
+    )
+    assert [(r["second"], r["caption"]) for r in rows[:5]] == [
+        (0, ""),
+        (0.25, "短句"),
+        (0.75, "短句 注释"),
+        (1.25, "短句"),
+        (1.5, ""),
+    ]
+    assert rows[5]["second"] == 10
