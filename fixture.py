@@ -2,8 +2,9 @@
 
 import os
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+
 import av
+from PIL import Image, ImageDraw, ImageFont
 
 # The displayed text never enters the index directly. Captions supply a second channel.
 LESSONS = [
