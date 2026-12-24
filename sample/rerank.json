@@ -1,0 +1,20 @@
+[
+  {
+    "query": "两台机器建立连接要发几次消息",
+    "source": "fallback-URLError",
+    "quote": "结束连接时两个方向分别关闭，主动方还要等待一段时间。",
+    "first": 6.0,
+    "chosen": 6.0,
+    "expected": 0,
+    "tokens": null
+  },
+  {
+    "query": "很多键在同一时间失效怎么办",
+    "source": "ark",
+    "quote": "SYSTEMS · 系统设计笔记 · 07/12 · 缓存雪崩 · 随机打散过期时间。一批不同商品的缓存同时失效，数据库压力突然增大。",
+    "first": 6.0,
+    "chosen": 36.0,
+    "expected": 36,
+    "tokens": 314
+  }
+]
